@@ -40,7 +40,7 @@ import { type PluginsService, createPluginsService } from './plugins';
 import { CallbackDeliveryService } from './execution/callback';
 import { createSpaceSettingsService } from './space_settings';
 import { PinnedBaselineService } from './eval_baselines/pinned_baseline_service';
-import { SurfacesServiceImpl } from './surfaces';
+import { SurfacesServiceImpl, createImageAssetSource } from './surfaces';
 import { ConversationTemplatesService } from './conversation/templates';
 import { createPrincipalKeyResolver } from './common/principal_key';
 
@@ -144,6 +144,7 @@ export class ServiceManager {
     isomer,
     getSmlTypeDefinition,
     cloud,
+    files,
     conversationEventBus,
   }: ServicesStartDeps & { conversationEventBus?: ConversationEventBus }): InternalStartServices {
     if (!this.services) {
@@ -284,6 +285,7 @@ export class ServiceManager {
       isomer,
       basePath: http.basePath,
       cloud,
+      assetSources: [createImageAssetSource({ getFiles: () => files })],
       logger: logger.get('surfaces'),
     });
 

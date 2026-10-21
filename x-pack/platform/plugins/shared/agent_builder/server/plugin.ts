@@ -438,6 +438,7 @@ export class AgentBuilderPlugin implements Plugin<
       isomer,
       getSmlTypeDefinition: startDeps.agentBuilderSml.getTypeDefinition,
       cloud: this.cloudSetup,
+      files: startDeps.files,
       conversationEventBus: this.conversationEventBus,
     });
 
