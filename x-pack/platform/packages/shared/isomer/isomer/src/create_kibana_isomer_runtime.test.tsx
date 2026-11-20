@@ -14,7 +14,7 @@ import {
   classNames,
   createKibanaCardFrame,
   isomerDistillery,
-  isomerStyleAdapter,
+  isomerPackDistillery,
   kibanaCardFrame,
 } from '@kbn/isomer-theme';
 import { z } from '@kbn/zod';
@@ -153,7 +153,7 @@ describe('createKibanaIsomerRuntime', () => {
           definePrimitivePack({
             id: 'styled',
             primitives: [notice],
-            styleAdapter: isomerStyleAdapter,
+            distillery: isomerPackDistillery,
           }),
         ],
       }).surfaces.snapshot.render(noticeComposition);

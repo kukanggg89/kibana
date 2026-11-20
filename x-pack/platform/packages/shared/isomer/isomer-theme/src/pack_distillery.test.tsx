@@ -9,12 +9,15 @@ import React from 'react';
 import type { Composition, StyleHandle as SdkStyleHandle } from '@elastic/isomer-sdk';
 import { definePrimitive, definePrimitivePack } from '@elastic/isomer-sdk';
 import { md } from '@elastic/isomer-sdk/markdown';
+import { createDistillateStyleAdapter } from '@elastic/isomer-sdk/html';
 import { createIsomerRuntime } from '@elastic/isomer-runtime';
 import { z } from '@kbn/zod';
 import { borealisDark } from './borealis_tokens.generated';
 import { classNames } from './class_names';
 import { isomerDistillery } from './distillery';
-import { isomerStyleAdapter } from './style_adapter';
+import { isomerPackDistillery } from './pack_distillery';
+
+const adapter = createDistillateStyleAdapter([isomerPackDistillery]);
 
 const noteStyles = isomerDistillery.createStyleModule('testNote', ({ css, tokens }) => ({
   root: css`
@@ -26,53 +29,14 @@ const noteStyles = isomerDistillery.createStyleModule('testNote', ({ css, tokens
 const root = noteStyles.handles.root as unknown as SdkStyleHandle;
 
 const renderStyles = (scheme?: 'light' | 'dark') => {
-  const collector = isomerStyleAdapter.createCollector({});
-  const { resolveClassName } = isomerStyleAdapter.createRenderContext(collector, {});
+  const collector = adapter.createCollector({});
+  const { resolveClassName } = adapter.createRenderContext(collector, {});
   const className = resolveClassName?.(root) ?? '';
-  return { className, css: isomerStyleAdapter.renderStyles(collector, scheme ? { scheme } : {}) };
+  return { className, css: adapter.renderStyles(collector, scheme ? { scheme } : {}) };
 };
 
-const otherStyles = isomerDistillery.createStyleModule('testOther', ({ css, tokens }) => ({
-  root: css`
-    color: ${tokens.color.text.subdued};
-  `,
-}));
 
-const other = otherStyles.handles.root as unknown as SdkStyleHandle;
-
-describe('isomerStyleAdapter', () => {
-  it('gives a collector each handle once, however often a render resolves it', () => {
-    const collector = isomerStyleAdapter.createCollector({});
-    const useHandles = jest.spyOn(collector, 'useHandles');
-    const first = isomerStyleAdapter.createRenderContext(collector, {});
-    const second = isomerStyleAdapter.createRenderContext(collector, {});
-
-    expect(first.resolveClassName?.(root)).toBe('testNote-root');
-    expect(first.resolveClassName?.(root)).toBe('testNote-root');
-    expect(second.resolveClassName?.(root, other)).toBe('testNote-root testOther-root');
-
-    expect(useHandles.mock.calls.map(([handles]) => handles.map(({ key }) => key))).toEqual([
-      [(root as unknown as { key: string }).key],
-      [(other as unknown as { key: string }).key],
-    ]);
-    const css = isomerStyleAdapter.renderStyles(collector, {});
-    expect(css).toContain('.testNote-root{');
-    expect(css).toContain('.testOther-root{');
-  });
-
-  it('renders the same stylesheet for the same collected styles and scheme, and a new one when they differ', () => {
-    const sheet = (handles: SdkStyleHandle[], scheme?: 'light' | 'dark') => {
-      const collector = isomerStyleAdapter.createCollector({});
-      isomerStyleAdapter.createRenderContext(collector, {}).resolveClassName?.(...handles);
-      return isomerStyleAdapter.renderStyles(collector, scheme ? { scheme } : {});
-    };
-
-    expect(sheet([root])).toBe(sheet([root]));
-    expect(sheet([root, other])).toContain('.testOther-root{');
-    expect(sheet([root])).not.toContain('.testOther-root{');
-    expect(sheet([root], 'dark')).not.toBe(sheet([root]));
-  });
-
+describe('isomerPackDistillery', () => {
   it('emits CSS for the class names a render resolves', () => {
     const { className, css } = renderStyles();
 
@@ -119,17 +83,6 @@ describe('isomerStyleAdapter', () => {
     expect(renderStyles('light').css).toMatch(/--isomer-shadow-m:0px 0px 2px/);
   });
 
-  it('owns only handles authored in the Isomer distillery', () => {
-    expect(isomerStyleAdapter.ownsHandle?.(root)).toBe(true);
-    expect(
-      isomerStyleAdapter.ownsHandle?.({
-        key: 'chart.root',
-        readableName: 'chart-root',
-        moduleName: 'chart',
-      } as SdkStyleHandle)
-    ).toBe(false);
-  });
-
   it('styles a pack rendered through the HTML surface', () => {
     const noteSchema = z.object({ type: z.literal('note'), text: z.string() });
     type NoteNode = z.infer<typeof noteSchema>;
@@ -158,7 +111,7 @@ describe('isomerStyleAdapter', () => {
     });
     const runtime = createIsomerRuntime({
       packs: [
-        definePrimitivePack({ id: 'test', primitives: [note], styleAdapter: isomerStyleAdapter }),
+        definePrimitivePack({ id: 'test', primitives: [note], distillery: isomerPackDistillery }),
       ],
     });
 

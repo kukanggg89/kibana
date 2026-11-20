@@ -5,19 +5,15 @@
  * 2.0.
  */
 
-import type {
-  SlackAssetCollector,
-  SlackContextBlock,
-  SlackImageBlock,
-} from '@elastic/isomer-sdk/slack';
+import type { SlackAssetCollector } from '@elastic/isomer-sdk/slack';
 import { SLACK_LIMITS, clampSlackText } from '@elastic/isomer-sdk/slack';
 
-import { clampEscapedMrkdwn, oneLine } from '../../lib';
+import { clampEscapedMrkdwn, oneLine, type SlackBlockOf } from '../../lib';
 import type { ImageNode } from './image';
 import { imageLabel } from './image_label';
 
 /** What Slack shows when the image can't be uploaded: its name, as a line of context. */
-const fallbackBlock = (node: ImageNode): SlackContextBlock => ({
+const fallbackBlock = (node: ImageNode): SlackBlockOf<'context'> => ({
   type: 'context',
   elements: [
     {
@@ -35,7 +31,7 @@ const fallbackBlock = (node: ImageNode): SlackContextBlock => ({
 export const imageSlackRenderer = (
   node: ImageNode,
   { collector }: { collector?: SlackAssetCollector }
-): SlackImageBlock | SlackContextBlock => {
+): SlackBlockOf<'image'> | SlackBlockOf<'context'> => {
   if (!collector) {
     return fallbackBlock(node);
   }
