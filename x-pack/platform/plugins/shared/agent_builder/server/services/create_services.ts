@@ -40,7 +40,7 @@ import { type PluginsService, createPluginsService } from './plugins';
 import { CallbackDeliveryService } from './execution/callback';
 import { createSpaceSettingsService } from './space_settings';
 import { PinnedBaselineService } from './eval_baselines/pinned_baseline_service';
-import { SurfacesServiceImpl, createImageAssetSource } from './surfaces';
+import { SurfacesServiceImpl, createChartAssetSources, createImageAssetSource } from './surfaces';
 import { ConversationTemplatesService } from './conversation/templates';
 import { createPrincipalKeyResolver } from './common/principal_key';
 
@@ -285,7 +285,10 @@ export class ServiceManager {
       isomer,
       basePath: http.basePath,
       cloud,
-      assetSources: [createImageAssetSource({ getFiles: () => files })],
+      assetSources: [
+        createImageAssetSource({ getFiles: () => files }),
+        ...createChartAssetSources({ getDrawing: () => isomer.getDrawing() }),
+      ],
       logger: logger.get('surfaces'),
     });
 
