@@ -9,9 +9,6 @@ import { ConversationOriginType, type SlackPayloadAsset } from '@kbn/agent-build
 import { loadSlackAssets, replaceAssetBlocks } from './slack_assets';
 import type { SurfaceRenderer } from './types';
 
-/** Prefix of the placeholder refs this surface's `image` blocks carry. */
-export const SLACK_ASSET_PREFIX = 'kibana';
-
 /**
  * Renders the response message as Block Kit, for Slack.
  *
@@ -40,7 +37,6 @@ export const slackSurface: SurfaceRenderer = {
       heading: false,
       ...links,
       collectAssets: true,
-      assetPrefix: SLACK_ASSET_PREFIX,
     });
 
     if (requests.length === 0) {
