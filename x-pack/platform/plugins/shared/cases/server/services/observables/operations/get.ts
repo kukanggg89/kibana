@@ -73,6 +73,7 @@ export class ObservableGetter {
     });
   }
 
+  /** Counts the case's objects, not the observables in its `observables` field. */
   public async countForCase(caseId: string): Promise<number> {
     return logged(this.context.log, `count the observables of case ${caseId}`, async () => {
       const response = await this.search({
@@ -208,6 +209,7 @@ export class ObservableGetter {
     return ignoreErrors ? search.catch(() => new Map<string, ObservablesPreview>()) : search;
   }
 
+  /** Searches `cases-observables` objects in the request's space. */
   private async search<Aggregations = unknown>(
     request: Omit<estypes.SearchRequest, 'index'>
   ): Promise<estypes.SearchResponse<SavedObjectsRawDocSource, Aggregations>> {
@@ -218,6 +220,7 @@ export class ObservableGetter {
     });
   }
 
+  /** Converts a search hit to an observable; the hit must include its `_source`. */
   private toObservableFromRaw(
     hit: estypes.SearchHit<SavedObjectsRawDocSource> | SavedObjectsRawDoc
   ): Observable {
