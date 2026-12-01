@@ -16,6 +16,7 @@ import { RESPONSE_ACTION_STEP_MAX_TIMESTAMP_LENGTH } from '../../../../../common
 import type { ResponseActionStepOutput } from '../../../../../common/workflows/step_types/response_actions/schemas';
 import type { ActionDetails } from '../../../../../common/endpoint/types/actions';
 import type { ValidatedResponseActionInput } from './validate_input';
+import type { DispatchErrorRule } from './errors';
 import { mapDispatchError } from './errors';
 import { buildUnconfirmedOutput } from './outputs';
 
@@ -52,7 +53,14 @@ export const dispatchResponseAction = async (
     stepId,
     privilege,
     input,
-  }: { path: string; stepId: string; privilege: string; input: ValidatedResponseActionInput }
+    errorRules,
+  }: {
+    path: string;
+    stepId: string;
+    privilege: string;
+    input: ValidatedResponseActionInput;
+    errorRules?: readonly DispatchErrorRule[];
+  }
 ): Promise<DispatchOutcome> => {
   const startedAt = new Date().toISOString();
   try {
@@ -85,7 +93,7 @@ export const dispatchResponseAction = async (
       };
     }
   } catch (error) {
-    const failure = mapDispatchError(error, { stepId, privilege });
+    const failure = mapDispatchError(error, { stepId, privilege, rules: errorRules });
     if (failure.kind === 'rejected') return failure;
     logger.warn(`${stepId}: dispatch unconfirmed: ${failure.reason}`);
   }
